@@ -1,9 +1,14 @@
 require("dotenv").config();
 const express = require("express");
+const mongoose = require("mongoose");
+const authRoutes = require("./routes/authRoutes");
+
 const app = express();
 const port = process.env.PORT || 5000;
 const clientUrl = process.env.CLIENT_URL;
+const mongodbUri = process.env.MONGODB_URI;
 
+// Middleware
 app.use(express.json());
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", clientUrl);
@@ -20,6 +25,20 @@ app.use((req, res, next) => {
   next();
 });
 
+// MongoDB Connection
+const connectDB = async () => {
+  try {
+    await mongoose.connect(mongodbUri);
+    console.log("MongoDB connected successfully");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+    process.exit(1);
+  }
+};
+
+connectDB();
+
+// Routes
 app.get("/", (req, res) => {
   res.send("Server is running");
 });
@@ -34,6 +53,9 @@ app.get("/api", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+// Auth routes
+app.use("/api/auth", authRoutes);
 
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
